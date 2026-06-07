@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legendary Club Owner — Be the Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================
+       VARIABLES & RESET
+    ============================= */
+    :root {
+      --black:    #07070f;
+      --dark:     #0c0c18;
+      --card:     #111120;
+      --border:   rgba(255,255,255,0.07);
+      --gold:     #c9a84c;
+      --gold-bright: #e8c96a;
+      --gold-dim: rgba(201,168,76,0.12);
+      --green:    #00b85a;
+      --blue:     #1a3a6e;
+      --white:    #ede9e1;
+      --muted:    rgba(237,233,225,0.45);
+      --faint:    rgba(237,233,225,0.18);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================
+       STADIUM ATMOSPHERE LAYERS
+    ============================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 40% at 20% -5%, rgba(26,58,110,0.28) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 80% -5%, rgba(26,58,110,0.22) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    section, div { position: relative; z-index: 1; }
+
+    /* ============================
+       NAV
+    ============================= */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s, border-color 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(7,7,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.4rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--white); }
+
+    .nav-cta {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 0.55rem 1.4rem;
+      text-decoration: none;
+      transition: background 0.25s, transform 0.25s;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    /* ============================
+       HERO
+    ============================= */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 1.5rem 5rem;
+      overflow: hidden;
+      background:
+        linear-gradient(to bottom,
+          rgba(7,7,15,0.80) 0%,
+          rgba(7,7,15,0.35) 35%,
+          rgba(7,7,15,0.50) 65%,
+          rgba(7,7,15,0.95) 100%
+        ),
+        url('hero-visual.png') center 40% / cover no-repeat;
+      background-attachment: fixed;
+    }
+
+    .hero::after { display: none; }
+
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.75rem;
+      opacity: 0;
+      animation: riseIn 0.9s cubic-bezier(.22,.61,.36,1) forwards 0.15s;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(3.8rem, 11vw, 9.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.025em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: riseIn 0.9s cubic-bezier(.22,.61,.36,1) forwards 0.3s;
+    }
+
+    .hero-title em {
+      display: block;
+      font-style: normal;
+      color: var(--gold);
+      font-size: 0.55em;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.15em;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.75;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: riseIn 0.9s cubic-bezier(.22,.61,.36,1) forwards 0.5s;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: riseIn 0.9s cubic-bezier(.22,.61,.36,1) forwards 0.65s;
+    }
+
+    .btn-primary {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--black);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-bright);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 35px rgba(201,168,76,0.35);
+    }
+
+    .btn-ghost {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--white);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      display: inline-block;
+      transition: border-color 0.25s, background 0.25s;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(201,168,76,0.5);
+      background: rgba(201,168,76,0.06);
+    }
+
+    .hero-trust {
+      display: flex;
+      gap: 1.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 3rem;
+      opacity: 0;
+      animation: riseIn 0.9s cubic-bezier(.22,.61,.36,1) forwards 0.85s;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--faint);
+      letter-spacing: 0.05em;
+    }
+
+    .trust-item .check {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: rgba(0,184,90,0.15);
+      border: 1px solid rgba(0,184,90,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    /* ============================
+       SECTION WRAPPER
+    ============================= */
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .section {
+      padding: 6rem 0;
+    }
+
+    .section-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .section-h {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+      font-weight: 300;
+      max-width: 540px;
+    }
+
+    /* ============================
+       USP GRID
+    ============================= */
+    .usp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      margin-top: 3.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .usp-card {
+      background: var(--card);
+      padding: 2.25rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .usp-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s cubic-bezier(.22,.61,.36,1);
+    }
+
+    .usp-card:hover { background: #14141f; }
+    .usp-card:hover::after { transform: scaleX(1); }
+
+    .usp-glyph {
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+      display: block;
+    }
+
+    .usp-h {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.35rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+    }
+
+    .usp-txt {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ============================
+       HOW IT WORKS
+    ============================= */
+    .how-section {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 3.5rem;
+      position: relative;
+    }
+
+    .steps-row::before {
+      content: '';
+      position: absolute;
+      top: 2.5rem;
+      left: calc(12.5% + 1rem);
+      right: calc(12.5% + 1rem);
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), rgba(201,168,76,0.2));
+    }
+
+    .step-item {
+      padding: 0 1.5rem 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-num-wrap {
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--gold);
+      background: var(--black);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-num {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.2rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    .step-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .step-txt {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    /* ============================
+       QUIZ SECTION
+    ============================= */
+    .quiz-section {
+      padding: 7rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-section::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 100%;
+      background: radial-gradient(ellipse at top, rgba(26,58,110,0.2) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .quiz-wrap {
+      max-width: 660px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .quiz-bar-track {
+      height: 3px;
+      background: var(--border);
+      margin-bottom: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.5s cubic-bezier(.22,.61,.36,1);
+    }
+
+    .quiz-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2.75rem;
+    }
+
+    .quiz-dot {
+      width: 36px;
+      height: 3px;
+      background: var(--border);
+      transition: background 0.4s, width 0.4s;
+    }
+
+    .quiz-dot.active { background: var(--gold); width: 48px; }
+    .quiz-dot.done   { background: rgba(201,168,76,0.35); }
+
+    .quiz-q-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .quiz-q-text {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      margin-bottom: 2.5rem;
+      min-height: 2.5em;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .quiz-opt {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.15rem 1.5rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.97rem;
+      font-weight: 400;
+      color: var(--white);
+      transition: border-color 0.2s, background 0.2s, padding-left 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-opt::before {
+      content: '→';
+      position: absolute;
+      left: 1rem;
+      opacity: 0;
+      color: var(--gold);
+      transition: opacity 0.2s, transform 0.2s;
+      transform: translateX(-4px);
+    }
+
+    .quiz-opt:hover {
+      border-color: rgba(201,168,76,0.5);
+      background: rgba(201,168,76,0.05);
+      padding-left: 2.25rem;
+    }
+
+    .quiz-opt:hover::before { opacity: 1; transform: none; }
+
+    .quiz-opt.selected {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .quiz-opt:disabled { cursor: default; pointer-events: none; }
+
+    /* ============================
+       RESULT SCREEN
+    ============================= */
+    #quiz-result {
+      display: none;
+      animation: riseIn 0.6s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    .result-manager-type {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .result-name {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.3rem;
+    }
+
+    .result-subtitle {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.75rem;
+    }
+
+    .result-quote {
+      font-family: 'Barlow', sans-serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--gold-bright);
+      margin-bottom: 1.5rem;
+    }
+
+    .result-body {
+      color: var(--muted);
+      font-size: 0.97rem;
+      line-height: 1.8;
+      font-weight: 300;
+      max-width: 540px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .result-divider {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 2.5rem;
+      opacity: 0.4;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .retry-link {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--faint);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .retry-link:hover {
+      color: var(--white);
+      border-color: rgba(237,233,225,0.25);
+    }
+
+    /* ============================
+       REWARDS STRIP
+    ============================= */
+    .rewards-strip {
+      background: linear-gradient(110deg, #080f08, #050f09, #060b0d);
+      border-top: 1px solid rgba(0,184,90,0.15);
+      border-bottom: 1px solid rgba(0,184,90,0.15);
+      padding: 5rem 1.5rem;
+      text-align: center;
+    }
+
+    .rewards-strip .section-tag { color: var(--green); }
+    .rewards-strip .section-h   { color: var(--green); }
+
+    .rewards-copy {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      max-width: 580px;
+      margin: 1.75rem auto 0;
+      font-weight: 300;
+    }
+
+    /* ============================
+       FINAL CTA
+    ============================= */
+    .final-cta {
+      padding: 9rem 1.5rem 8rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .final-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 80%, rgba(26,58,110,0.22) 0%, transparent 65%);
+    }
+
+    .final-cta .section-h {
+      font-size: clamp(3rem, 8vw, 7rem);
+      position: relative;
+    }
+
+    .final-cta .section-h span { color: var(--gold); }
+
+    .final-tagline {
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 300;
+      margin: 1.25rem 0 3rem;
+      letter-spacing: 0.02em;
+      position: relative;
+    }
+
+    /* ============================
+       FOOTER
+    ============================= */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    footer p {
+      color: var(--faint);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+
+    footer a { color: inherit; text-decoration: none; }
+    footer a:hover { color: var(--muted); }
+
+    /* ============================
+       ANIMATIONS
+    ============================= */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-stagger > * {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal-stagger.visible > *:nth-child(1) { transition-delay: 0.05s; opacity:1; transform:none; }
+    .reveal-stagger.visible > *:nth-child(2) { transition-delay: 0.15s; opacity:1; transform:none; }
+    .reveal-stagger.visible > *:nth-child(3) { transition-delay: 0.25s; opacity:1; transform:none; }
+    .reveal-stagger.visible > *:nth-child(4) { transition-delay: 0.35s; opacity:1; transform:none; }
+
+    /* ============================
+       RESPONSIVE
+    ============================= */
+    @media (max-width: 800px) {
+      .steps-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 0;
+      }
+
+      .steps-row::before { display: none; }
+
+      .hero { background-attachment: scroll; }
+    }
+
+    @media (max-width: 520px) {
+      .steps-row { grid-template-columns: 1fr; }
+      .nav-logo { font-size: 1.15rem; }
+      .quiz-opt { font-size: 0.93rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="main-nav">
+    <a href="#" class="nav-logo">Legendary<span> Club</span></a>
+    <a href="#quiz" class="nav-cta">Find Your Type</a>
+  </nav>
+
+  <section class="hero" id="hero">
+    <p class="hero-eyebrow">Legendary Club Owner — Now Going Global</p>
+
+    <h1 class="hero-title">
+      <em>Credit Cards Can't Buy Triumph.</em>
+      Tactical Violence<br>Can.
+    </h1>
+
+    <p class="hero-sub">
+      Build an empire. Slay the competition. Dominate the field. In Legendary Club Owner, trophies aren't won by chance — they are extorted through cold, calculated tactical violence where the elite take home real cash.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#quiz" class="btn-primary" id="hero-quiz-btn">Who Is The 'You' Of The Football Legends?</a>
+      <a href="#how" class="btn-ghost">How It Works</a>
+    </div>
+
+    <div class="hero-trust">
+      <span class="trust-item"><span class="check">✓</span>100% Merit-Driven</span>
+      <span class="trust-item"><span class="check">✓</span>Capped Cosmetics Only</span>
+      <span class="trust-item"><span class="check">✓</span>Seasonal Cash Payouts</span>
+      <span class="trust-item"><span class="check">✓</span>90-Minute True Engine</span>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="section reveal">
+      <p class="section-tag">Why Legendary Club?</p>
+      <h2 class="section-h">Football Management.<br>Reimagined.</h2>
+      <p class="section-p">Think Football Manager meets mobile-first, with a real reward layer on top — and zero pay-to-win.</p>
+      <div class="usp-grid reveal-stagger">
+        <div class="usp-card">
+          <span class="usp-glyph">🧠</span>
+          <div class="usp-h">PURE TACTICAL IQ.</div>
+          <p class="usp-txt">Forget lucky draws, gambling mechanics, and algorithmic scripts. Every pass, every press, and every trophy is a direct result of your managerial intellect. You own the outcome.</p>
+        </div>
+        <div class="usp-card">
+          <span class="usp-glyph">⚖️</span>
+          <div class="usp-h">WALLETS DON'T SCORE.</div>
+          <p class="usp-txt">Microtransactions won't save you on the touchline. Zero pay-to-win mechanics. If you want to dominate the league, you have to weaponize your tactical superiority, not your credit card.</p>
+        </div>
+        <div class="usp-card">
+          <span class="usp-glyph">💰</span>
+          <div class="usp-h">CASH FOR YOUR GENIUS.</div>
+          <p class="usp-txt">Every masterstroke on the pitch translates to real cash in your pocket. Dominate the global merit table, outplay the rich kids who rely on pay-to-win games, and turn your football story into a paycheck.</p>
+        </div>
+        <div class="usp-card">
+          <span class="usp-glyph">📊</span>
+          <div class="usp-h">POWERED BY REALITY.</div>
+          <p class="usp-txt">No arcade nonsense. The simulation engine runs full 90-minute matches using real-world football performance data. When you set a tactical trap, it works exactly like it does on a real pitch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-section" id="how">
+    <div class="wrap">
+      <div class="section reveal">
+        <p class="section-tag">The Game Loop</p>
+        <h2 class="section-h">Four Steps.<br>One Obsession.</h2>
+        <div class="steps-row reveal-stagger">
+          <div class="step-item">
+            <div class="step-num-wrap"><span class="step-num">01</span></div>
+            <div class="step-title">Build Your Club</div>
+            <p class="step-txt">Stadium, training ground, scouting network, sponsorships. Your infrastructure shapes everything that follows.</p>
+          </div>
+          <div class="step-item">
+            <div class="step-num-wrap"><span class="step-num">02</span></div>
+            <div class="step-title">Scout &amp; Sign</div>
+            <p class="step-txt">Collect player cards backed by real performance data. Build the squad that fits your exact vision.</p>
+          </div>
+          <div class="step-item">
+            <div class="step-num-wrap"><span class="step-num">03</span></div>
+            <div class="step-title">Set Your Tactics</div>
+            <p class="step-txt">Formation, mentality, pressing triggers — every decision matters when the simulation engine runs at full 90 minutes.</p>
+          </div>
+          <div class="step-item">
+            <div class="step-num-wrap"><span class="step-num">04</span></div>
+            <div class="step-title">Dominate the League</div>
+            <p class="step-txt">Compete in weekly leagues against real managers worldwide. Rankings are earned. The leaderboard never lies.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="quiz-section" id="quiz">
+    <div class="quiz-wrap">
+      <p class="section-tag">Manager Profile Test</p>
+      <h2 class="section-h" style="margin-bottom:0.5rem">Who Is The 'You' Of<br>The Football Legends?</h2>
+      <p style="color:var(--muted);font-size:0.95rem;font-weight:300;margin-bottom:2.5rem">
+        Four questions. Find out which legendary manager you think like.
+      </p>
+
+      <div class="quiz-dots" id="quiz-dots">
+        <div class="quiz-dot active"></div>
+        <div class="quiz-dot"></div>
+        <div class="quiz-dot"></div>
+        <div class="quiz-dot"></div>
+      </div>
+
+      <div id="quiz-main">
+        <p class="quiz-q-label" id="quiz-q-label">Question 1 of 4</p>
+        <div class="quiz-q-text" id="quiz-q-text"></div>
+        <div class="quiz-options" id="quiz-opts"></div>
+      </div>
+
+      <div id="quiz-result">
+        <div class="result-manager-type" id="r-type"></div>
+        <div class="result-name"         id="r-name"></div>
+        <div class="result-subtitle"     id="r-sub"></div>
+        <div class="result-divider"></div>
+        <div class="result-quote"        id="r-quote"></div>
+        <div class="result-body"         id="r-body"></div>
+        <div class="result-actions">
+          <a href="#" class="btn-primary">Play Free — Prove It</a>
+          <button class="retry-link" onclick="restartQuiz()">↩ Try Again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rewards-strip reveal">
+    <p class="section-tag">Real Rewards</p>
+    <h2 class="section-h">The Best Managers<br>Get Paid.</h2>
+    <p class="rewards-copy">
+      Every season, verified top managers earn real cash rewards based on their final ranking.
+      It's not a raffle — it's a merit table. The better your decisions across the full season,
+      the heavier your wallet at the end of it.
+    </p>
+  </div>
+
+  <section class="final-cta reveal">
+    <h2 class="section-h">Ready to Take<br><span>The Touchline?</span></h2>
+    <p class="final-tagline">No luck. No shortcuts. Just you against the world.</p>
+    <a href="#quiz" class="btn-primary">Start Playing Free</a>
+  </section>
+
+  <footer>
+    <p>© 2025 No Surrender Studio &nbsp;·&nbsp; Legendary Club Owner &nbsp;·&nbsp; <a href="#">Privacy</a></p>
+  </footer>
+
+  <script>
+    /* -------- NAV SCROLL -------- */
+    const nav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    /* -------- SCROLL REVEAL -------- */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => revealObserver.observe(el));
+
+    /* -------- QUIZ DATA -------- */
+    const QUESTIONS = [
+      {
+        q: "Match day. You're 1-0 down at half time. What do you do?",
+        opts: [
+          { text: "Tear into the dressing room — my players need to wake up.", type: "M" },
+          { text: "Analyze the data — their pressing left gaps we haven't exploited.", type: "G" },
+          { text: "Calmly remind them what we've built this season. Trust the process.", type: "F" },
+          { text: "Two tactical switches. We'll win this 2-1.", type: "A" },
+        ]
+      },
+      {
+        q: "Transfer window. Big budget. Who do you sign?",
+        opts: [
+          { text: "A warrior. Someone who bleeds for the badge.", type: "M" },
+          { text: "A technically elite player who fits my system perfectly.", type: "G" },
+          { text: "A 19-year-old with insane potential. 5-year project.", type: "F" },
+          { text: "The best available player. Position is secondary.", type: "A" },
+        ]
+      },
+      {
+        q: "Your star player is disrupting the dressing room.",
+        opts: [
+          { text: "Gone. No one is bigger than me.", type: "M" },
+          { text: "The data says he's essential. I fix the culture around him.", type: "G" },
+          { text: "Private meeting. He'll understand what loyalty means here.", type: "F" },
+          { text: "Handled quietly. The squad stays locked in.", type: "A" },
+        ]
+      },
+      {
+        q: "Final match. Title on the line. Your approach?",
+        opts: [
+          { text: "Park the bus if I have to. A win is a win.", type: "M" },
+          { text: "High press, dominate possession, suffocate them.", type: "G" },
+          { text: "Years of discipline built this moment. My players are ready.", type: "F" },
+          { text: "I read the game and adapt. I always find a way.", type: "A" },
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      M: {
+        type:  "The Special One",
+        name:  "José Mourinho",
+        sub:   "— Special One —",
+        quote: '"You think like Mourinho."',
+        body:  "You don't just manage tactics; you manage massive egos. You will do whatever it takes to win, no matter how ugly it gets. And the best part? YOU WIN. The Special One doesn't rely on luck. In LCO, there is no luck, no gambling. Every trophy is a direct result of your cold, calculated decisions. Time to master the pitch."
+      },
+      G: {
+        type:  "The Professor",
+        name:  "Pep Guardiola",
+        sub:   "— The Professor —",
+        quote: '"You are Guardiola."',
+        body:  "You process every piece of data to extract the perfect tactical analysis. Your players are naturally captivated by your football philosophy. Even in leagues you've never stepped foot in, respect for you is absolute. LCO's simulation engine runs on real-world performance data — making it the ultimate playground for a football professor like you."
+      },
+      F: {
+        type:  "The Majesty",
+        name:  "Sir Alex Ferguson",
+        sub:   "— The Majesty —",
+        quote: '"YES, SIR."',
+        body:  "That's the only phrase your players can utter when His Majesty walks into the room. Your discipline, foresight, and long-term vision command instant authority. The moment the squad looks at you, they feel absolute security. From upgrading your stadium infrastructure to scouting the next generation of superstars — you don't just play seasons, you build empires."
+      },
+      A: {
+        type:  "The Winner",
+        name:  "Carlo Ancelotti",
+        sub:   "— The Ultimate Winner —",
+        quote: '"THE ULTIMATE WINNER."',
+        body:  "No matter what match you walk into, you are the favorite. Opponents are psychologically crushed before kickoff, praying for a draw. You are the one who makes two tactical shifts in the 80th minute to turn a 2-0 deficit into a 3-2 victory. As long as you are on the touchline, opponents can never celebrate early. When the simulated 90 minutes get intense, your tactical flexibility is what turns real cash rewards into reality."
+      }
+    };
+
+    /* -------- QUIZ STATE -------- */
+    let scores   = { M: 0, G: 0, F: 0, A: 0 };
+    let current  = 0;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderQuestion() {
+      const q       = QUESTIONS[current];
+      const dotsEl  = document.querySelectorAll('.quiz-dot');
+      const labelEl = document.getElementById('quiz-q-label');
+      const textEl  = document.getElementById('quiz-q-text');
+      const optsEl  = document.getElementById('quiz-opts');
+
+      labelEl.textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+      dotsEl.forEach((d, i) => {
+        d.className = 'quiz-dot';
+        if (i  < current) d.classList.add('done');
+        if (i === current) d.classList.add('active');
+      });
+
+      textEl.textContent = q.q;
+      optsEl.innerHTML   = '';
+
+      shuffle(q.opts).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className   = 'quiz-opt';
+        btn.textContent = opt.text;
+        btn.setAttribute('data-testid', 'answer-' + opt.type);
+        btn.onclick = () => pick(btn, opt.type);
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function pick(btn, type) {
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.style.opacity = '0.45';
+      });
+      btn.classList.add('selected');
+      btn.style.opacity = '1';
+
+      scores[type]++;
+
+      setTimeout(() => {
+        current++;
+        if (current < QUESTIONS.length) {
+          const mainEl = document.getElementById('quiz-main');
+          mainEl.style.transition = 'opacity 0.3s, transform 0.3s';
+          mainEl.style.opacity    = '0';
+          mainEl.style.transform  = 'translateX(16px)';
+          setTimeout(() => {
+            renderQuestion();
+            mainEl.style.opacity   = '1';
+            mainEl.style.transform = 'none';
+          }, 300);
+        } else {
+          showResult();
+        }
+      }, 550);
+    }
+
+    function showResult() {
+      const topType = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+      const r = RESULTS[topType];
+
+      document.getElementById('r-type').textContent  = r.type;
+      document.getElementById('r-name').textContent  = r.name;
+      document.getElementById('r-sub').textContent   = r.sub;
+      document.getElementById('r-quote').textContent = r.quote;
+      document.getElementById('r-body').textContent  = r.body;
+
+      document.getElementById('quiz-main').style.display = 'none';
+      document.getElementById('quiz-dots').style.display = 'none';
+
+      const resultEl = document.getElementById('quiz-result');
+      resultEl.style.display = 'block';
+      void resultEl.offsetHeight;
+      resultEl.style.animation = 'riseIn 0.6s cubic-bezier(.22,.61,.36,1) forwards';
+    }
+
+    function restartQuiz() {
+      scores  = { M: 0, G: 0, F: 0, A: 0 };
+      current = 0;
+
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('quiz-dots').style.display   = 'flex';
+
+      const mainEl = document.getElementById('quiz-main');
+      mainEl.style.display   = 'block';
+      mainEl.style.opacity   = '1';
+      mainEl.style.transform = 'none';
+
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
